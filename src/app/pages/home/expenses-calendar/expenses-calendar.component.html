@@ -19,7 +19,7 @@
           (keydown.enter)="expense.expense && startEditing(expense.expense)"
         >
           <div class="month-day">
-            <span class="weekday-label">{{ expense.weekdayShort }}</span> {{ expense.monthDay }}
+            <span class="weekday-label">{{ expense.weekdayShort }}</span><span class="day-number">{{ expense.monthDay }}</span>
           </div>
           @if (expense.expense) {
             <div class="cell-amounts">
@@ -31,11 +31,21 @@
                    [class.ev-over]="expense.expense.actualExpenseAmount > expense.expense.expectedExpenseAmount"
                    [class.ev-under]="expense.expense.actualExpenseAmount < expense.expense.expectedExpenseAmount">
                 <span class="row-label">Act</span>
-                <ev-amount [value]="expense.expense.actualExpenseAmount" format="spend" />
+                <span class="actual-spent">
+                  @if (expense.expense.actualExpenseAmount > expense.expense.expectedExpenseAmount) {
+                    <mat-icon class="diff-icon over-icon" aria-hidden="false" aria-label="Spent more than planned">arrow_upward</mat-icon>
+                  } @else if (expense.expense.actualExpenseAmount < expense.expense.expectedExpenseAmount) {
+                    <mat-icon class="diff-icon under-icon" aria-hidden="false" aria-label="Spent less than planned">arrow_downward</mat-icon>
+                  }
+                  <ev-amount [value]="expense.expense.actualExpenseAmount" format="spend" />
+                </span>
               </div>
               <div class="left-row"><ev-amount [value]="expense.expense.actualAmountLeft" [strong]="true" /></div>
+              @if (expense.expense.expectedDailyComment) {
+                <div class="comment expected-comment" [title]="expense.expense.expectedDailyComment">{{ expense.expense.expectedDailyComment }}</div>
+              }
               @if (expense.expense.actualDailyComment) {
-                <div class="comment">{{ expense.expense.actualDailyComment }}</div>
+                <div class="comment" [title]="expense.expense.actualDailyComment">{{ expense.expense.actualDailyComment }}</div>
               }
             </div>
           }

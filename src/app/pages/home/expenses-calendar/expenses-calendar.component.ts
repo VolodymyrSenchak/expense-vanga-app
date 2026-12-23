@@ -6,6 +6,7 @@ import {BaseExpensesListComponent} from '../base-expenses-list';
 import {ExpensesDetailsHeaderComponent} from '../expenses-details-header';
 import {DesktopViewMode} from '@common/models';
 import {AmountComponent} from '@components/ui';
+import {MatIconModule} from '@angular/material/icon';
 
 interface ExpenseForDayWrapper {
   monthDay: number;
@@ -23,6 +24,7 @@ interface ExpenseForDayWrapper {
     LoadingComponent,
     ExpensesDetailsHeaderComponent,
     AmountComponent,
+    MatIconModule,
   ],
   templateUrl: './expenses-calendar.component.html',
   styleUrl: './expenses-calendar.component.scss'

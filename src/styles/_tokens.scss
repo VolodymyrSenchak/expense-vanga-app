@@ -12,6 +12,7 @@
   --ev-field-border: #7F8C84; // input and outlined-button borders (3:1 on surface)
   --ev-accent: #1B6E46;      // primary buttons, actual chart line, today outline
   --ev-accent-ink: #FFFFFF;  // text on accent
+  --ev-weekend: #ECF6EF;     // weekend cells in the calendar
   --ev-tint: #E4F0E8;        // today row, active nav item, "on plan" chip
   --ev-warn: #8F4308;        // behind-plan text
   --ev-warn-bg: #FBEBD9;     // behind-plan chip
@@ -50,6 +51,7 @@
   --ev-field-border: #6F7C74;
   --ev-accent: #6FCF97;
   --ev-accent-ink: #0B1A12;
+  --ev-weekend: #1A2B21;
   --ev-tint: #1C2D24;
   --ev-warn: #F3B783;
   --ev-warn-bg: #3A2A1A;
