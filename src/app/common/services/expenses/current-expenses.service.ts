@@ -93,12 +93,27 @@ export class CurrentExpensesService {
     actualExpenses: ActualExpensesModel,
     currency: CurrenciesModel
   ): CurrentExpensesModel {
+    const dates = this.getDatesBetweenSalary(forDate, expectedExpenses.salaryDayOfMonth);
+    return this.buildExpensesForDates(dates, forDate, expectedExpenses, actualExpenses, currency);
+  }
+
+  /**
+   * Day-by-day balance over `dates`, starting from the plan's full earnings.
+   * `today` only sets the isToday and isPreviousDay flags.
+   */
+  buildExpensesForDates(
+    dates: Date[],
+    today: Date,
+    expectedExpenses: ExpectedExpensesModel,
+    actualExpenses: ActualExpensesModel,
+    currency: CurrenciesModel
+  ): CurrentExpensesModel {
     const expensesForDay: ExpenseForDay[] = [];
     const mainEarning = this.calculateMainEarning(expectedExpenses, currency);
     let expectedAmountLeft = mainEarning;
     let actualAmountLeft = mainEarning;
 
-    for (const date of this.getDatesBetweenSalary(forDate, expectedExpenses.salaryDayOfMonth)) {
+    for (const date of dates) {
       const actualExpense = actualExpenses.expenses.find(d => DATE_UTILS.isSame(d.date, date));
       const weeklyExpectedExpense = expectedExpenses.weeklyExpenses.find(w => DATE_UTILS.isDayOfWeek(date, w.dayOfWeek));
       const dailyExpectedExpenses = expectedExpenses.dailyExpenses.filter(w => w.dayOfMonth === date.getDate());
@@ -126,8 +141,8 @@ export class CurrentExpensesService {
         actualAmountLeft,
         actualExpense: actualExpense,
         isWeekend: date.getDay() === 0 || date.getDay() === 6,
-        isPreviousDay: DATE_UTILS.isBefore(date, forDate),
-        isToday: DATE_UTILS.isSame(date, forDate),
+        isPreviousDay: DATE_UTILS.isBefore(date, today),
+        isToday: DATE_UTILS.isSame(date, today),
         weeklyExpenseAmount,
       });
     }
@@ -149,7 +164,7 @@ export class CurrentExpensesService {
     return dates;
   }
 
-  private calculateMainEarning(expectedExpenses: ExpectedExpensesModel, currency: CurrenciesModel): number {
+  calculateMainEarning(expectedExpenses: ExpectedExpensesModel, currency: CurrenciesModel): number {
     const currencies = currency.currencies || [];
     const earnings = expectedExpenses.earnings;
     if (!earnings) {

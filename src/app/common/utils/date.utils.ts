@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import {DayOfWeek} from '../models';
 
 export type DateFormat = 'date' | 'month-year' | 'month-day' | 'day-of-week'
-  | 'short-month-day' | 'weekday-month-day' | 'long-weekday-month-day' | 'month-name';
+  | 'short-month-day' | 'weekday-month-day' | 'long-weekday-month-day' | 'month-name' | 'short-date';
 
 const DATE_FORMATS: Record<DateFormat, string> = {
   'month-year': 'MMM-YY',
@@ -13,6 +13,7 @@ const DATE_FORMATS: Record<DateFormat, string> = {
   'weekday-month-day': 'ddd, MMM D',
   'long-weekday-month-day': 'dddd, MMM D',
   'month-name': 'MMMM',
+  'short-date': 'MMM D, YYYY',
 };
 
 export const DATE_UTILS = {

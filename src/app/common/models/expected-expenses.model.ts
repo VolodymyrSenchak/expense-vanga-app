@@ -8,6 +8,12 @@ export interface ExpectedExpensesModel {
   dailyExpenses: DailyExpense[];
 }
 
+/** A plan and the month (YYYY-MM) of the salary cycle it was saved for. */
+export interface MonthlyExpectedExpensesModel {
+  effectiveMonth: string;
+  payload: ExpectedExpensesModel;
+}
+
 export const getDefaultExpectedExpensesModel = (): ExpectedExpensesModel => {
   return {
     name : 'Default',

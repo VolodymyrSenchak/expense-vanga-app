@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {map, Observable} from 'rxjs';
-import {CurrentMoneyAmountModel, ExpectedExpensesModel} from '@common/models';
+import {CurrentMoneyAmountModel, ExpectedExpensesModel, MonthlyExpectedExpensesModel} from '@common/models';
 import {ActualExpenseModel, ActualExpensesModel} from '@common/models/actual-expenses.model';
 
 @Injectable({ providedIn: 'root' })
@@ -10,6 +10,11 @@ export class ExpensesApiProvider {
 
   getExpectedExpenses$(): Observable<ExpectedExpensesModel> {
     return this.http.get<ExpectedExpensesModel>(`expenses/expected`);
+  }
+
+  /** Configs from `fromMonth` (YYYY-MM) on, plus the latest earlier one, oldest first. */
+  getExpectedExpensesHistory$(fromMonth: string): Observable<MonthlyExpectedExpensesModel[]> {
+    return this.http.get<MonthlyExpectedExpensesModel[]>(`expenses/expected/history?from=${fromMonth}`);
   }
 
   saveExpectedExpenses$(expenses: ExpectedExpensesModel): Observable<boolean> {

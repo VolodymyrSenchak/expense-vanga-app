@@ -1,0 +1,18 @@
+<div class="toolbar">
+  <mat-button-toggle-group [value]="view()" (change)="view.set($event.value)" aria-label="Chart view">
+    <mat-button-toggle value="balance">Balance</mat-button-toggle>
+    <mat-button-toggle value="totals">Earned and spent</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+<div class="canvas-box">
+  <canvas baseChart
+    [data]="chartData()"
+    [options]="chartOptions()"
+    [legend]="false"
+    role="img"
+    [attr.aria-label]="view() === 'balance' ? 'Balance day by day' : 'Earned and spent in each salary cycle'">
+  </canvas>
+</div>
+
+<ev-legend-key [items]="legend()" />

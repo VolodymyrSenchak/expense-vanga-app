@@ -1,7 +1,8 @@
 import {Injectable} from '@angular/core';
 import {map, Observable, of, switchMap} from 'rxjs';
-import {CurrentMoneyAmountModel, ExpectedExpensesModel} from '@common/models';
+import {CurrentMoneyAmountModel, ExpectedExpensesModel, MonthlyExpectedExpensesModel} from '@common/models';
 import {getFromLocalStorage, saveToLocalStorage} from '@common/utils/localStorage.utils';
+import {getEffectiveMonth} from '@common/utils/history.utils';
 import {ActualExpenseModel, ActualExpensesModel} from '@common/models/actual-expenses.model';
 
 @Injectable({ providedIn: 'root' })
@@ -13,6 +14,30 @@ export class ExpensesLocalProvider {
   saveExpectedExpenses$(expenses: ExpectedExpensesModel): Observable<boolean> {
     saveToLocalStorage('expected-expenses', expenses);
     return of(true);
+  }
+
+  /** Plans saved while logged out, one per month, oldest first. Returns every month; `fromMonth` is for API parity. */
+  getExpectedExpensesHistory$(_fromMonth?: string): Observable<MonthlyExpectedExpensesModel[]> {
+    return of(getFromLocalStorage<MonthlyExpectedExpensesModel[]>('expected-expenses-history') ?? []);
+  }
+
+  /** Keeps the plan under its month, replacing an earlier save for that month, like the API does. */
+  saveExpectedExpensesToHistory$(expenses: ExpectedExpensesModel): Observable<boolean> {
+    const effectiveMonth = getEffectiveMonth(expenses.salaryDayOfMonth, new Date());
+    return this.getExpectedExpensesHistory$().pipe(
+      map(existing => [
+        ...existing.filter(e => e.effectiveMonth !== effectiveMonth),
+        {effectiveMonth, payload: expenses},
+      ].sort((a, b) => a.effectiveMonth.localeCompare(b.effectiveMonth))),
+      map(history => {
+        saveToLocalStorage('expected-expenses-history', history);
+        return true;
+      }),
+    );
+  }
+
+  clearExpectedExpensesHistory(): void {
+    localStorage.removeItem('expected-expenses-history');
   }
 
   getActualExpenses$(): Observable<ActualExpensesModel> {

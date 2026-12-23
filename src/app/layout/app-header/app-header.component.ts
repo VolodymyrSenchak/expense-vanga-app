@@ -31,6 +31,7 @@ export class AppHeader {
   readonly pages = [
     { url: '/', name: 'Forecast', icon: 'show_chart' },
     { url: '/expected-expenses', name: 'Plan', icon: 'event_note' },
+    { url: '/history', name: 'History', icon: 'history' },
     { url: '/savings', name: 'Savings', icon: 'savings' },
     { url: '/currencies', name: 'Currencies', icon: 'currency_exchange' },
   ];

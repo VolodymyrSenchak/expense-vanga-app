@@ -1,6 +1,14 @@
 import {inject, Injectable} from "@angular/core";
-import {CurrentMoneyAmountModel, ExpectedExpensesModel, getDefaultExpectedExpensesModel} from "@common/models";
-import {firstValueFrom, map, Observable, tap} from "rxjs";
+import {
+  CurrentMoneyAmountModel,
+  ExpectedExpensesModel,
+  getDefaultExpectedExpensesModel,
+  isDefaultExpectedExpensesModel,
+  MonthlyExpectedExpensesModel
+} from "@common/models";
+import {firstValueFrom, forkJoin, map, Observable, of, switchMap, tap} from "rxjs";
+import {ExpensesHistoryModel} from '@common/models/expenses-history.model';
+import {getEffectiveMonth} from '@common/utils/history.utils';
 import {ActualExpenseModel, ActualExpensesModel, getDefaultActualExpensesModel} from '../../models/actual-expenses.model';
 import {AuthStore} from '@common/services/auth.local-store';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -28,6 +36,8 @@ export class ExpensesService {
         map(expenses => expenses ?? getDefaultExpectedExpensesModel()),
         tap(() => this.isExpectedLoaded = true),
         tap((expenses) => this.localProvider.saveExpectedExpenses$(expenses)),
+        // The account's data has just replaced the local plan, so the local plan history no longer belongs to it.
+        tap(() => this.localProvider.clearExpectedExpensesHistory()),
       );
     } else {
       return this.localProvider.getExpectedExpenses$().pipe(
@@ -42,12 +52,39 @@ export class ExpensesService {
         map(expenses => expenses ?? getDefaultActualExpensesModel()),
         tap(() => this.isActualLoaded = true),
         tap((expenses) => this.localProvider.saveActualExpenses$(expenses)),
+        tap(() => this.localProvider.clearExpectedExpensesHistory()),
       );
     } else {
       return this.localProvider.getActualExpenses$().pipe(
         map(expenses => expenses ?? getDefaultActualExpensesModel()),
       );
     }
+  }
+
+  /**
+   * Monthly plans needed to show the months from `fromMonth` (YYYY-MM) on, and all actual expenses.
+   * With an account everything comes from the API and nothing is cached, so it can't mix with local data.
+   */
+  getExpensesHistory$(fromMonth: string): Observable<ExpensesHistoryModel> {
+    const provider = this.isApiMode() ? this.apiProvider : this.localProvider;
+    return forkJoin({
+      plans: provider.getExpectedExpensesHistory$(fromMonth).pipe(
+        switchMap(plans => plans.length
+          ? of(plans)
+          : provider.getExpectedExpenses$().pipe(map(plan => this.getPlanWithoutHistory(plan)))),
+      ),
+      actual: provider.getActualExpenses$().pipe(map(expenses => expenses ?? getDefaultActualExpensesModel())),
+    });
+  }
+
+  /**
+   * A plan last saved before months were recorded has no month of its own.
+   * Only the current cycle surely uses it, because that is what Forecast shows.
+   */
+  private getPlanWithoutHistory(plan: ExpectedExpensesModel | null): MonthlyExpectedExpensesModel[] {
+    return !plan || isDefaultExpectedExpensesModel(plan)
+      ? []
+      : [{effectiveMonth: getEffectiveMonth(plan.salaryDayOfMonth, new Date()), payload: plan}];
   }
 
   getCurrentMoneyAmount$(): Observable<CurrentMoneyAmountModel> {
@@ -81,6 +118,8 @@ export class ExpensesService {
         if (this.isApiMode()) {
             this.showNotification('Saving expected expenses...');
             await firstValueFrom(this.apiProvider.saveExpectedExpenses$(expenses));
+        } else {
+            await firstValueFrom(this.localProvider.saveExpectedExpensesToHistory$(expenses));
         }
       })
     );

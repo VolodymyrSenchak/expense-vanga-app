@@ -1,0 +1,73 @@
+<main class="ev-page">
+  <ev-page-header title="History" [subtitle]="subtitle()">
+    <mat-button-toggle-group [value]="range()" (change)="range.set($event.value)" aria-label="Months to show">
+      <mat-button-toggle [value]="3">3 months</mat-button-toggle>
+      <mat-button-toggle [value]="6">6 months</mat-button-toggle>
+      <mat-button-toggle [value]="12">1 year</mat-button-toggle>
+    </mat-button-toggle-group>
+  </ev-page-header>
+
+  @let current = state();
+  @switch (current.status) {
+    @case ('loading') {
+      <app-loading [loadingOptions]="{isLoading: true, message: ''}" mode="skeleton"
+                   [skeletonBody]="[['100%', '80px'], ['100%', '440px']]" />
+    }
+    @case ('error') {
+      <mat-card role="alert">
+        <ev-empty-state icon="cloud_off" title="Could not load your history">
+          Check your connection, log in if you are asked to, and try again.
+        </ev-empty-state>
+        <button mat-stroked-button type="button" class="centered" (click)="retry()">Try again</button>
+      </mat-card>
+    }
+    @case ('ready') {
+      @if (!current.history.cycles.length) {
+        <mat-card>
+          <ev-empty-state icon="history" title="No history yet">
+            History starts with the first plan you save. Each month you save a plan is kept here with what you spent.
+          </ev-empty-state>
+          <a mat-flat-button routerLink="/expected-expenses" class="centered">Go to Plan</a>
+        </mat-card>
+      } @else {
+        @if (current.history.startsLate) {
+          <p class="note" role="status">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>Your first saved plan starts on {{ firstDay() }}, so there is nothing to show before that.</span>
+          </p>
+        }
+
+        <mat-card aria-label="Spending and earnings">
+          <div class="stats">
+            <ev-stat label="Earned" [value]="totals().earned" [currency]="current.history.currency" />
+            <ev-stat label="Spent" [value]="totals().spent" [currency]="current.history.currency" />
+            <ev-stat label="Left" [value]="totals().earned - totals().spent" [currency]="current.history.currency" />
+          </div>
+          <app-history-chart [cycles]="current.history.cycles" [compact]="!!isMobile()" />
+          <p class="ev-small ev-muted hint">
+            The balance starts again from your earnings on every salary day. Days without a recorded expense count
+            as planned, and months without a saved plan use the one before.
+          </p>
+        </mat-card>
+
+        <mat-card class="ev-card-flush" aria-label="Salary cycles">
+          <table class="cycles">
+            <thead>
+              <tr><th scope="col">Cycle</th><th scope="col">Earned</th><th scope="col">Spent</th><th scope="col">Left</th></tr>
+            </thead>
+            <tbody>
+              @for (cycle of newestFirst(); track cycle.month) {
+                <tr>
+                  <th scope="row">{{ cycle.label }}</th>
+                  <td class="ev-num">{{ cycle.earned | number:'1.0-0' }}</td>
+                  <td class="ev-num">{{ cycle.spent | number:'1.0-0' }}</td>
+                  <td class="ev-num">{{ cycle.earned - cycle.spent | number:'1.0-0' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </mat-card>
+      }
+    }
+  }
+</main>

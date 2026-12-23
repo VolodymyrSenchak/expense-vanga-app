@@ -1,0 +1,27 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.canvas-box {
+  position: relative;
+  height: 440px;
+}
+
+:host(.compact) {
+  .canvas-box {
+    height: 280px;
+  }
+
+  // Phone: the toggle takes the full row and splits it evenly.
+  mat-button-toggle-group {
+    width: 100%;
+  }
+
+  mat-button-toggle {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
