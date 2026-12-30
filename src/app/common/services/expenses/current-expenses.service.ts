@@ -13,6 +13,7 @@ import {
 import {ActualExpenseModel, ActualExpensesModel} from '../../models/actual-expenses.model';
 import {DATE_UTILS} from '../../utils/date.utils';
 import {resolveCategory} from '../../utils/category.utils';
+import {getCycleDates} from '../../utils/cycle.utils';
 import {CurrenciesService} from '@common/services/currencies';
 
 @Injectable({providedIn: 'root'})
@@ -100,7 +101,7 @@ export class CurrentExpensesService {
     actualExpenses: ActualExpensesModel,
     currency: CurrenciesModel
   ): CurrentExpensesModel {
-    const dates = this.getDatesBetweenSalary(forDate, expectedExpenses.salaryDayOfMonth);
+    const dates = getCycleDates(expectedExpenses.salaryDayOfMonth, forDate);
     return this.buildExpensesForDates(dates, forDate, expectedExpenses, actualExpenses, currency);
   }
 
@@ -160,20 +161,6 @@ export class CurrentExpensesService {
     }
 
     return {expenses: expensesForDay};
-  }
-
-  private getDatesBetweenSalary(date: Date, salaryDay: number): Date[] {
-    const dates: Date[] = [];
-    date = date.getDate() < salaryDay ? DATE_UTILS.add(date, -1, 'month') : date;
-    let current = new Date(date.getFullYear(), date.getMonth(), salaryDay);
-    dates.push(current);
-
-    do {
-      current = DATE_UTILS.add(current, 1, 'day');
-      dates.push(current);
-    } while (current.getDate() !== salaryDay);
-
-    return dates;
   }
 
   calculateMainEarning(expectedExpenses: ExpectedExpensesModel, currency: CurrenciesModel): number {

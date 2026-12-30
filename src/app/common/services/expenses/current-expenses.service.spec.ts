@@ -50,11 +50,11 @@ describe('CurrentExpensesService', () => {
     r.expectedExpenseAmount, r.actualExpenseAmount, r.expectedAmountLeft, r.actualAmountLeft,
   ];
 
-  it('covers the salary cycle including both salary days', async () => {
+  it('covers the salary cycle up to the day before the next salary day', async () => {
     const list = await rows();
-    expect(list.length).toBe(32);
+    expect(list.length).toBe(31);
     expect(list[0].date).toBe('2026-10-01');
-    expect(list[31].date).toBe('2026-11-01');
+    expect(list[30].date).toBe('2026-10-31');
     expect(list[0].dateFormatted).toBe('Oct 01');
     expect(list[0].dayOfWeekFormatted).toBe('Thursday');
   });
@@ -68,7 +68,14 @@ describe('CurrentExpensesService', () => {
     expect(amounts(row(list, '2026-10-09'))).toEqual([100, 100, 6100, 6100]);
     expect(amounts(row(list, '2026-10-10'))).toEqual([300, 300, 5800, 5800]);
     expect(amounts(row(list, '2026-10-12'))).toEqual([100, 120, 5600, 5580]);
-    expect(amounts(row(list, '2026-11-01'))).toEqual([100, 100, 3600, 3580]);
+    expect(amounts(row(list, '2026-10-31'))).toEqual([100, 100, 3700, 3680]);
+  });
+
+  it('counts a one-off expense on the salary day once', async () => {
+    const dailyExpenses = [{dayOfMonth: 1, amount: 500, comment: 'Rent'}];
+    expensesService.getExpectedExpenses$.and.returnValue(of({...getDefaultExpectedExpensesModel(), dailyExpenses}));
+    const list = await rows();
+    expect(list.reduce((sum, r) => sum + r.expectedExpenseAmount, 0)).toBe(31 * 100 + 500);
   });
 
   it('carries comments, weekly amount and flags', async () => {
@@ -87,7 +94,7 @@ describe('CurrentExpensesService', () => {
 
   it('computes month analytics from the last day', async () => {
     const analytics = await firstValueFrom(service.monthAnalytics$);
-    expect(analytics).toEqual({expectedAmountLeft: 3600, actualAmountLeft: 3580, diff: 20});
+    expect(analytics).toEqual({expectedAmountLeft: 3700, actualAmountLeft: 3680, diff: 20});
   });
 
   it('sums spending from the cycle start through today (D1)', async () => {

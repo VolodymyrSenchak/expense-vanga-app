@@ -1,0 +1,47 @@
+mat-card {
+  gap: 20px;
+}
+
+.text {
+  margin: 4px 0 0;
+}
+
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 20px 48px;
+}
+
+.by-category {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.by-category-title {
+  margin: 0;
+}
+
+ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+
+  & + li { border-top: 1px solid var(--ev-line); }
+
+  ev-category-badge { min-width: 0; }
+}

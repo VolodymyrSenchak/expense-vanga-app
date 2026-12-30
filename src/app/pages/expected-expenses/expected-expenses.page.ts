@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { Router } from "@angular/router";
-import { ExpensesService, LoadingService} from "../../common/services";
+import { CurrentExpensesService, ExpensesService, LoadingService} from "../../common/services";
 import { Category, DayOfWeek, ExpectedExpensesModel, getDefaultExpectedExpensesModel } from "../../common/models";
 import {ReactiveFormsModule, FormBuilder, Validators, FormGroup, UntypedFormGroup} from '@angular/forms';
 import { MatInputModule } from "@angular/material/input";
@@ -12,11 +12,13 @@ import { MatButtonToggleModule } from "@angular/material/button-toggle";
 import { LoadingComponent} from '../../components/loading';
 import { DailyExpensesCalendarComponent } from './daily-expenses-calendar/daily-expenses-calendar.component';
 import { CategoriesEditorComponent, createCategoryGroup } from './categories-editor/categories-editor.component';
+import { PlanTotalsComponent } from './plan-totals/plan-totals.component';
 import { DailyExpensesListComponent } from './daily-expenses-list/daily-expenses-list.component';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { resolveCategory } from '@common/utils/category.utils';
+import { getPlanTotals } from '@common/utils/plan-totals.utils';
 import { CardTotalComponent, CurrencyAutocompleteComponent, PageHeaderComponent } from '@components/ui';
 
 @Component({
@@ -34,6 +36,7 @@ import { CardTotalComponent, CurrencyAutocompleteComponent, PageHeaderComponent 
     DailyExpensesCalendarComponent,
     DailyExpensesListComponent,
     CategoriesEditorComponent,
+    PlanTotalsComponent,
     MatButtonToggleModule,
     MatAutocompleteModule,
     PageHeaderComponent,
@@ -73,6 +76,17 @@ export class ExpectedExpensesPageComponent implements OnInit {
     this.form.controls.categories.valueChanges.pipe(map(categories => this.getNamedCategories(categories))),
     { initialValue: [] }
   );
+
+  /** Totals of the plan as typed so far. */
+  readonly totals = toSignal(
+    this.form.valueChanges.pipe(map(() => {
+      const plan = this.form.getRawValue() as unknown as ExpectedExpensesModel;
+      return getPlanTotals({ ...plan, categories: this.getNamedCategories(plan.categories ?? []) }, new Date());
+    })),
+    { initialValue: null }
+  );
+
+  readonly currency = toSignal(inject(CurrentExpensesService).defaultCurrency$);
 
   async ngOnInit(): Promise<void> {
     const expectedExpenses = (await this.loadingSrv.waitObservable(this.expensesService.getExpectedExpenses$()))

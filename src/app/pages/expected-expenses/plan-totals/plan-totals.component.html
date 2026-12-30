@@ -1,0 +1,41 @@
+<mat-card aria-label="Totals">
+  <div>
+    <h2 class="ev-h2">Totals</h2>
+    <p class="ev-muted text">
+      @if (totals()) {
+        What this plan adds up to this month, {{ period() }}.
+      } @else {
+        Enter a salary day from 1 to 31 to see the totals.
+      }
+    </p>
+  </div>
+
+  @if (totals(); as totals) {
+    <div class="content">
+      <div class="stats">
+        <ev-stat label="Total plan to spend" [value]="totals.total" [currency]="currency()" />
+        <ev-stat label="Total week expenses" [value]="totals.weekly" [currency]="currency()" />
+      </div>
+
+      <div class="by-category">
+        <h3 class="ev-small ev-muted by-category-title">One-off expenses by category</h3>
+        @if (totals.byCategory.length) {
+          <ul>
+            @for (item of totals.byCategory; track item.category?.id) {
+              <li>
+                @if (item.category; as category) {
+                  <ev-category-badge [category]="category" />
+                } @else {
+                  <span class="ev-muted">Uncategorized</span>
+                }
+                <ev-amount [value]="item.amount" [strong]="true" />
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="text">None this month.</p>
+        }
+      </div>
+    </div>
+  }
+</mat-card>
