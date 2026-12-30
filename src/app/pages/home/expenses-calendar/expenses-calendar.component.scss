@@ -43,9 +43,9 @@
     background: var(--ev-bg);
     border-color: transparent;
 
-    .month-day, .cell-amounts { opacity: 0.7; }
+    .month-day, .ev-badges, .cell-amounts { opacity: 0.7; }
     &:hover, &:focus-visible {
-      .month-day, .cell-amounts { opacity: 1; }
+      .month-day, .ev-badges, .cell-amounts { opacity: 1; }
     }
   }
 
@@ -80,6 +80,11 @@
     font-size: 12px;
     margin-right: 4px;
   }
+}
+
+.ev-badges {
+  justify-content: flex-end;
+  margin-bottom: 4px;
 }
 
 .cell-amounts {

@@ -16,6 +16,13 @@
         <input matInput type="text" formControlName="comment">
       </mat-form-field>
 
+      <ev-category-select
+        class="category"
+        [categories]="categories()"
+        [value]="getGroup($index).value.category"
+        (valueChange)="getGroup($index).patchValue({ category: $event })"
+      />
+
       <button mat-icon-button type="button" class="remove" (click)="removeDailyExpense($index)" aria-label="Remove one-off expense">
         <mat-icon>delete</mat-icon>
       </button>

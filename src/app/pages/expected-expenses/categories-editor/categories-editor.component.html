@@ -1,0 +1,38 @@
+@if (categories().length) {
+  <div class="rows">
+    @for (group of categories().controls; track group) {
+      <div class="row" [formGroup]="getGroup($index)">
+        <input
+          type="color"
+          class="color"
+          formControlName="color"
+          [attr.aria-label]="'Color of ' + (group.value.name || 'new category')"
+        >
+        <mat-form-field class="name">
+          <mat-label>Name</mat-label>
+          <input
+            #nameInput
+            matInput
+            type="text"
+            formControlName="name"
+            (keydown.enter)="$event.preventDefault()"
+          >
+        </mat-form-field>
+        <button
+          mat-icon-button
+          type="button"
+          class="remove"
+          (click)="remove($index)"
+          [attr.aria-label]="'Remove ' + (group.value.name || 'new category')"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    }
+  </div>
+}
+
+<button mat-stroked-button type="button" (click)="add()">
+  <mat-icon>add</mat-icon>
+  Add category
+</button>

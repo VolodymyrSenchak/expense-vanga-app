@@ -5,7 +5,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatRipple} from '@angular/material/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {LoadingComponent} from '@components/loading';
-import {AmountComponent} from '@components/ui';
+import {AmountComponent, CategoryBadgeComponent} from '@components/ui';
 import {DATE_UTILS} from '@common/utils/date.utils';
 import {getCycleInfo} from '@common/utils/cycle.utils';
 import {ExpenseForDay} from '@common/models/current-expenses.model';
@@ -26,6 +26,7 @@ import {TodayCardComponent} from '../today-card/today-card.component';
     MatRipple,
     LoadingComponent,
     AmountComponent,
+    CategoryBadgeComponent,
     MonthAnalyticsComponent,
     ExpensesChartComponent,
     TodayCardComponent,

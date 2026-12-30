@@ -22,6 +22,13 @@
             <span class="weekday-label">{{ expense.weekdayShort }}</span><span class="day-number">{{ expense.monthDay }}</span>
           </div>
           @if (expense.expense) {
+            @if (expense.expense.categories.length) {
+              <div class="ev-badges">
+                @for (category of expense.expense.categories; track category.id) {
+                  <ev-category-badge [category]="category" />
+                }
+              </div>
+            }
             <div class="cell-amounts">
               <div class="amount-row expected-row">
                 <span class="row-label">Exp</span>

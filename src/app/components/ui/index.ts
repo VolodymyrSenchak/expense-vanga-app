@@ -7,3 +7,5 @@ export * from './stat/stat.component';
 export * from './card-total/card-total.component';
 export * from './empty-state/empty-state.component';
 export * from './currency-autocomplete/currency-autocomplete.component';
+export * from './category-badge/category-badge.component';
+export * from './category-select/category-select.component';

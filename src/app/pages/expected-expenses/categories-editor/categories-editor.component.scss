@@ -1,0 +1,44 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 16px 24px;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .name { flex: 1; min-width: 0; }
+  .remove { color: var(--ev-muted); }
+}
+
+// The browser's color picker, shown as a square swatch the size of the field next to it.
+.color {
+  flex: none;
+  width: var(--ev-control-height);
+  height: var(--ev-control-height);
+  padding: 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--ev-field-border);
+  border-radius: var(--ev-radius-control);
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ev-accent);
+    outline-offset: 1px;
+  }
+
+  &::-webkit-color-swatch-wrapper { padding: 0; }
+  &::-webkit-color-swatch { border: none; border-radius: 6px; }
+  &::-moz-color-swatch { border: none; border-radius: 6px; }
+}

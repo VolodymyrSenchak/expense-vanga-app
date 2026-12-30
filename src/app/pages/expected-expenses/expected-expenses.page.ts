@@ -3,7 +3,7 @@ import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { Router } from "@angular/router";
 import { ExpensesService, LoadingService} from "../../common/services";
-import { DayOfWeek, ExpectedExpensesModel, getDefaultExpectedExpensesModel } from "../../common/models";
+import { Category, DayOfWeek, ExpectedExpensesModel, getDefaultExpectedExpensesModel } from "../../common/models";
 import {ReactiveFormsModule, FormBuilder, Validators, FormGroup, UntypedFormGroup} from '@angular/forms';
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from "@angular/material/select";
@@ -11,10 +11,12 @@ import { MatCardModule } from "@angular/material/card";
 import { MatButtonToggleModule } from "@angular/material/button-toggle";
 import { LoadingComponent} from '../../components/loading';
 import { DailyExpensesCalendarComponent } from './daily-expenses-calendar/daily-expenses-calendar.component';
+import { CategoriesEditorComponent, createCategoryGroup } from './categories-editor/categories-editor.component';
 import { DailyExpensesListComponent } from './daily-expenses-list/daily-expenses-list.component';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
+import { resolveCategory } from '@common/utils/category.utils';
 import { CardTotalComponent, CurrencyAutocompleteComponent, PageHeaderComponent } from '@components/ui';
 
 @Component({
@@ -31,6 +33,7 @@ import { CardTotalComponent, CurrencyAutocompleteComponent, PageHeaderComponent 
     LoadingComponent,
     DailyExpensesCalendarComponent,
     DailyExpensesListComponent,
+    CategoriesEditorComponent,
     MatButtonToggleModule,
     MatAutocompleteModule,
     PageHeaderComponent,
@@ -54,6 +57,7 @@ export class ExpectedExpensesPageComponent implements OnInit {
     earnings: this.formBuilder.array<UntypedFormGroup>([]),
     dailyExpenses: this.formBuilder.array<UntypedFormGroup>([]),
     weeklyExpenses: this.formBuilder.array<UntypedFormGroup>([]),
+    categories: this.formBuilder.array<UntypedFormGroup>([]),
   });
 
   /** Sum of the seven usual-week amounts, as typed. */
@@ -62,6 +66,12 @@ export class ExpectedExpensesPageComponent implements OnInit {
       map(expenses => (expenses as { amount: number }[]).reduce((sum, e) => sum + (Number(e.amount) || 0), 0))
     ),
     { initialValue: 0 }
+  );
+
+  /** Categories as typed so far, ready to pick from before the plan is saved. */
+  readonly categories = toSignal(
+    this.form.controls.categories.valueChanges.pipe(map(categories => this.getNamedCategories(categories))),
+    { initialValue: [] }
   );
 
   async ngOnInit(): Promise<void> {
@@ -76,6 +86,7 @@ export class ExpectedExpensesPageComponent implements OnInit {
     this.form.controls.earnings.clear();
     this.form.controls.weeklyExpenses.clear();
     this.form.controls.dailyExpenses.clear();
+    this.form.controls.categories.clear();
 
     const earnings = expectedExpenses.earnings || [
       { name: 'Zloti', amount: expectedExpenses.mainEarning, currency: 'PLN' }
@@ -83,7 +94,12 @@ export class ExpectedExpensesPageComponent implements OnInit {
 
     earnings.forEach(e => this.addEarning(e.name, e.amount, e.currency));
     (expectedExpenses.weeklyExpenses || []).forEach(we => this.addWeeklyExpense(we.dayOfWeek, we.amount));
-    (expectedExpenses.dailyExpenses || []).forEach(de => this.addDailyExpense(de.dayOfMonth, de.amount, de.comment));
+
+    const categories = expectedExpenses.categories ?? [];
+    categories.forEach(c => this.form.controls.categories.push(createCategoryGroup(this.formBuilder, c)));
+    (expectedExpenses.dailyExpenses || []).forEach(de => (
+      this.addDailyExpense(de.dayOfMonth, de.amount, de.comment, resolveCategory(de.category, categories))
+    ));
   }
 
   getDayOfWeek(weeklyExpense: FormGroup): string {
@@ -98,11 +114,12 @@ export class ExpectedExpensesPageComponent implements OnInit {
     }) as any);
   }
 
-  addDailyExpense(day: number = 1, amount: number = 0, comment: string = ''): void {
+  addDailyExpense(day: number = 1, amount: number = 0, comment: string = '', category: Category | null = null): void {
     this.form.controls.dailyExpenses.push(this.formBuilder.group({
       dayOfMonth: [day, [Validators.required, Validators.min(1), Validators.max(31)]],
       amount: [amount, [Validators.required]],
-      comment: [comment]
+      comment: [comment],
+      category: [category]
     }) as any);
   }
 
@@ -117,12 +134,20 @@ export class ExpectedExpensesPageComponent implements OnInit {
     this.form.controls.earnings.removeAt(index);
   }
 
+  private getNamedCategories(categories: Category[]): Category[] {
+    return categories.map(c => ({ ...c, name: c.name.trim() })).filter(c => c.name);
+  }
+
   async submitForm(): Promise<void> {
     if (this.form.valid) {
       const formValue = this.form.value as ExpectedExpensesModel;
+      const categories = this.getNamedCategories(this.form.controls.categories.value);
       const model: ExpectedExpensesModel = {
         ...formValue,
-        dailyExpenses: formValue.dailyExpenses.sort((a, b) => a.dayOfMonth - b.dayOfMonth),
+        categories,
+        dailyExpenses: formValue.dailyExpenses
+          .map(e => ({ ...e, category: resolveCategory(e.category, categories) }))
+          .sort((a, b) => a.dayOfMonth - b.dayOfMonth),
       };
       await this.loadingSrv.waitObservable(this.expensesService.saveExpectedExpenses$(model), "Saving...");
       await this.router.navigateByUrl('/');

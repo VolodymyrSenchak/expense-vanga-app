@@ -9,6 +9,12 @@
       <mat-label>Comment</mat-label>
       <input matInput [readonly]="!amount() || amount() === 0" [(ngModel)]="comment" (keydown.enter)="onConfirm()" />
     </mat-form-field>
+    <ev-category-select
+      [categories]="categories()"
+      [(value)]="category"
+      [disabled]="!amount()"
+      [hint]="categories().length ? '' : 'You can add categories on the Plan page.'"
+    />
     <mat-checkbox [(ngModel)]="isOverridingExpected">Override expected</mat-checkbox>
   </div>
 </mat-dialog-content>

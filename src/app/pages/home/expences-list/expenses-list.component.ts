@@ -8,7 +8,7 @@ import {ExpenseForDay} from '@common/models/current-expenses.model';
 import {DesktopViewMode} from '@common/models';
 import {DATE_UTILS} from '@common/utils/date.utils';
 import {LoadingComponent} from '../../../components/loading';
-import {AmountComponent} from '@components/ui';
+import {AmountComponent, CategoryBadgeComponent} from '@components/ui';
 import {BaseExpensesListComponent} from '../base-expenses-list';
 import {ExpensesDetailsHeaderComponent} from '../expenses-details-header';
 
@@ -25,6 +25,7 @@ const UPCOMING_DAYS_SHOWN = 12;
     DecimalPipe,
     LoadingComponent,
     AmountComponent,
+    CategoryBadgeComponent,
     ExpensesDetailsHeaderComponent,
   ],
   templateUrl: './expenses-list.component.html',

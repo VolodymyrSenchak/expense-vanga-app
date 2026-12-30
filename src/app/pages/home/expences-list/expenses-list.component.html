@@ -21,6 +21,13 @@
             }
           </div>
           <div class="weekday">{{ row.dayOfWeekFormatted }}@if (row.isToday) { · today}</div>
+          @if (row.categories.length) {
+            <div class="ev-badges">
+              @for (category of row.categories; track category.id) {
+                <ev-category-badge [category]="category" />
+              }
+            </div>
+          }
         </td>
       </ng-container>
 

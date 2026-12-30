@@ -5,7 +5,7 @@ import {LoadingComponent} from '@components/loading';
 import {BaseExpensesListComponent} from '../base-expenses-list';
 import {ExpensesDetailsHeaderComponent} from '../expenses-details-header';
 import {DesktopViewMode} from '@common/models';
-import {AmountComponent} from '@components/ui';
+import {AmountComponent, CategoryBadgeComponent} from '@components/ui';
 import {MatIconModule} from '@angular/material/icon';
 
 interface ExpenseForDayWrapper {
@@ -24,6 +24,7 @@ interface ExpenseForDayWrapper {
     LoadingComponent,
     ExpensesDetailsHeaderComponent,
     AmountComponent,
+    CategoryBadgeComponent,
     MatIconModule,
   ],
   templateUrl: './expenses-calendar.component.html',

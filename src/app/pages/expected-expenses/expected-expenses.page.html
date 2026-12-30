@@ -97,10 +97,23 @@
         <app-daily-expenses-calendar
           [salaryDayOfMonth]="form.controls.salaryDayOfMonth.value ?? 1"
           [dailyExpenses]="form.controls.dailyExpenses"
+          [categories]="categories()"
         />
       } @else {
-        <app-daily-expenses-list [dailyExpenses]="form.controls.dailyExpenses" />
+        <app-daily-expenses-list
+          [dailyExpenses]="form.controls.dailyExpenses"
+          [categories]="categories()"
+        />
       }
+    </mat-card>
+
+    <mat-card class="categories" aria-label="Categories">
+      <div>
+        <h2 class="ev-h2">Categories</h2>
+        <p class="ev-muted card-text">Your own labels for one-off and actual expenses. Pick a color for each; it outlines the badge in the forecast.</p>
+      </div>
+
+      <app-categories-editor [categories]="form.controls.categories" />
     </mat-card>
   </form>
   }

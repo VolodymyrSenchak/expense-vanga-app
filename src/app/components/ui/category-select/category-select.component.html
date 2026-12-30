@@ -1,0 +1,24 @@
+<mat-form-field>
+  <mat-label>Category</mat-label>
+  <mat-select
+    [value]="selected()?.id ?? ''"
+    [disabled]="disabled()"
+    [panelWidth]="null"
+    (selectionChange)="select($event.value)"
+  >
+    <mat-select-trigger>
+      @if (selected(); as category) {
+        <ev-category-badge [category]="category" />
+      } @else {
+        None
+      }
+    </mat-select-trigger>
+    <mat-option value="">None</mat-option>
+    @for (category of options(); track category.id) {
+      <mat-option [value]="category.id"><ev-category-badge [category]="category" /></mat-option>
+    }
+  </mat-select>
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+</mat-form-field>

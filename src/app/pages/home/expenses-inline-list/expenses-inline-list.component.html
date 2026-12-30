@@ -52,6 +52,13 @@
               <mat-icon class="day-icon over-icon" aria-hidden="false" aria-label="Spent more than planned">arrow_upward</mat-icon>
             }
           </div>
+          @if (expense.categories.length) {
+            <div class="ev-badges">
+              @for (category of expense.categories; track category.id) {
+                <ev-category-badge [category]="category" />
+              }
+            </div>
+          }
           <div class="left ev-small ev-muted">
             Left
             <ev-amount [value]="expense.expectedAmountLeft" kind="expected" />

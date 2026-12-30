@@ -45,24 +45,29 @@
               [cdkDragData]="expense.index"
               (click)="$event.stopPropagation()"
             >
-              <div class="drag-handle">
-                <mat-icon class="handle-icon">drag_indicator</mat-icon>
+              <div class="chip-main">
+                <div class="drag-handle">
+                  <mat-icon class="handle-icon">drag_indicator</mat-icon>
+                </div>
+                <div class="chip-body">
+                  <span class="chip-amount ev-num">{{ expense.group.get('amount')?.value | number:'1.2-2' }}</span>
+                  @if (expense.group.get('comment')?.value) {
+                    <span class="chip-comment">{{ expense.group.get('comment')?.value }}</span>
+                  }
+                </div>
+                <button
+                  mat-icon-button
+                  class="chip-delete"
+                  type="button"
+                  (click)="removeExpense(expense.index)"
+                  aria-label="Remove"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
               </div>
-              <div class="chip-body">
-                <span class="chip-amount ev-num">{{ expense.group.get('amount')?.value | number:'1.2-2' }}</span>
-                @if (expense.group.get('comment')?.value) {
-                  <span class="chip-comment">{{ expense.group.get('comment')?.value }}</span>
-                }
-              </div>
-              <button
-                mat-icon-button
-                class="chip-delete"
-                type="button"
-                (click)="removeExpense(expense.index)"
-                aria-label="Remove"
-              >
-                <mat-icon>close</mat-icon>
-              </button>
+              @if (getCategory(expense.group); as category) {
+                <ev-category-badge class="chip-category" [category]="category" />
+              }
 
               <div *cdkDragPlaceholder class="drag-placeholder"></div>
             </div>
@@ -79,6 +84,11 @@
               <mat-label>Comment</mat-label>
               <input matInput type="text" formControlName="comment" (keydown.enter)="$event.preventDefault(); confirmAdd(day)">
             </mat-form-field>
+            <ev-category-select
+              [categories]="categories()"
+              [value]="addForm.value.category ?? null"
+              (valueChange)="addForm.patchValue({ category: $event })"
+            />
             <div class="add-form-actions">
               <button mat-icon-button type="button" (click)="closeAddForm()" aria-label="Cancel">
                 <mat-icon>close</mat-icon>

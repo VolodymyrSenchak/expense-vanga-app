@@ -6,6 +6,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { Category } from '@common/models/category.model';
+import { resolveCategory } from '@common/utils/category.utils';
+import { CategoryBadgeComponent, CategorySelectComponent } from '@components/ui';
 
 export interface CalendarDay {
   date: Date;
@@ -35,6 +38,8 @@ const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
     MatIconModule,
     MatInputModule,
     MatFormFieldModule,
+    CategoryBadgeComponent,
+    CategorySelectComponent,
   ],
   templateUrl: './daily-expenses-calendar.component.html',
   styleUrl: './daily-expenses-calendar.component.scss',
@@ -44,6 +49,7 @@ export class DailyExpensesCalendarComponent {
 
   readonly salaryDayOfMonth = input<number>(1);
   readonly dailyExpenses = input.required<FormArray>();
+  readonly categories = input<Category[]>([]);
 
   readonly weekdays = WEEKDAY_LABELS;
   readonly calendarDays = computed(() => this.buildCalendarDays(this.salaryDayOfMonth()));
@@ -52,6 +58,7 @@ export class DailyExpensesCalendarComponent {
   readonly addForm = this.fb.group({
     amount: [null as number | null, [Validators.required, Validators.min(0)]],
     comment: [''],
+    category: [null as Category | null],
   });
 
   private weekdayIndex(date: Date): number {
@@ -144,7 +151,7 @@ export class DailyExpensesCalendarComponent {
 
   openAddForm(dayIndex: number): void {
     this.addingToDayIndex.set(dayIndex);
-    this.addForm.reset({ amount: null, comment: '' });
+    this.addForm.reset({ amount: null, comment: '', category: null });
   }
 
   closeAddForm(): void {
@@ -153,14 +160,19 @@ export class DailyExpensesCalendarComponent {
 
   confirmAdd(day: CalendarDay): void {
     if (this.addForm.valid) {
-      const { amount, comment } = this.addForm.value;
+      const { amount, comment, category } = this.addForm.value;
       this.dailyExpenses().push(this.fb.group({
         dayOfMonth: [day.dayOfMonth, [Validators.required, Validators.min(1), Validators.max(31)]],
         amount: [amount, [Validators.required]],
         comment: [comment ?? ''],
+        category: [category ?? null],
       }) as any);
       this.closeAddForm();
     }
+  }
+
+  getCategory(group: FormGroup): Category | null {
+    return resolveCategory(group.value.category, this.categories());
   }
 
   removeExpense(index: number): void {

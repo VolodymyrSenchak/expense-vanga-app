@@ -12,6 +12,7 @@ import {
 } from '../../models';
 import {ActualExpenseModel, ActualExpensesModel} from '../../models/actual-expenses.model';
 import {DATE_UTILS} from '../../utils/date.utils';
+import {resolveCategory} from '../../utils/category.utils';
 import {CurrenciesService} from '@common/services/currencies';
 
 @Injectable({providedIn: 'root'})
@@ -70,8 +71,14 @@ export class CurrentExpensesService {
 
     if (totalMoney !== currentExpenseForTodayAmount) {
       const difference = currentExpenseForTodayAmount - totalMoney;
-      const amount = difference + (currentExpenseForToday?.actualExpense?.amount || 0);
-      return {amount, date: DATE_UTILS.format(today, 'date'), isOverridingExpected: false, comment: ''};
+      const existing = currentExpenseForToday?.actualExpense;
+      return {
+        isOverridingExpected: false,
+        comment: '',
+        ...existing,
+        amount: difference + (existing?.amount || 0),
+        date: DATE_UTILS.format(today, 'date'),
+      };
     }
 
     return null;
@@ -110,6 +117,7 @@ export class CurrentExpensesService {
   ): CurrentExpensesModel {
     const expensesForDay: ExpenseForDay[] = [];
     const mainEarning = this.calculateMainEarning(expectedExpenses, currency);
+    const planCategories = expectedExpenses.categories ?? [];
     let expectedAmountLeft = mainEarning;
     let actualAmountLeft = mainEarning;
 
@@ -119,6 +127,9 @@ export class CurrentExpensesService {
       const dailyExpectedExpenses = expectedExpenses.dailyExpenses.filter(w => w.dayOfMonth === date.getDate());
       const dailyExpenseAmount = dailyExpectedExpenses.reduce((sum, e) => sum + e.amount, 0);
       const dailyExpenseComment = dailyExpectedExpenses.map(e => e.comment).filter(Boolean).join(', ') || undefined;
+      const dayCategories = [...dailyExpectedExpenses, actualExpense]
+        .map(e => resolveCategory(e?.category, planCategories))
+        .filter(c => c !== null);
       const weeklyExpenseAmount = ((weeklyExpectedExpense?.amount ?? 0) * (expectedExpenses.weeklyExpenseCoefficient ?? 1));
       const expectedExpense = weeklyExpenseAmount + dailyExpenseAmount;
 
@@ -137,6 +148,7 @@ export class CurrentExpensesService {
         expectedExpenseAmount: expectedExpense,
         expectedDailyComment: dailyExpenseComment,
         actualDailyComment: actualExpense?.comment,
+        categories: [...new Map(dayCategories.map(c => [c.id, c])).values()],
         expectedAmountLeft,
         actualAmountLeft,
         actualExpense: actualExpense,

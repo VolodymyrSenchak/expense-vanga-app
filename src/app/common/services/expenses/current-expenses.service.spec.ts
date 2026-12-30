@@ -115,4 +115,43 @@ describe('CurrentExpensesService', () => {
       amount: 100, date: '2026-10-09', isOverridingExpected: false, comment: '',
     });
   });
+
+  it('keeps the details of today\'s actual expense when balances are updated', async () => {
+    const food = {id: '1', name: 'Food', color: '#111111'};
+    expensesService.getActualExpenses$.and.returnValue(of({expenses: [
+      {date: '2026-10-09', amount: 40, isOverridingExpected: true, comment: 'Lunch', category: food},
+    ]}));
+    // Left after today: 7000 - 8 x 100 - 40 = 6160, so 60 more was spent.
+    await firstValueFrom(service.actualizeActualExpenseForToday$({
+      money: [{name: 'Card', amount: 6100, currency: 'USD'}],
+    }));
+    expect(expensesService.addActualExpense$).toHaveBeenCalledWith({
+      amount: 100, date: '2026-10-09', isOverridingExpected: true, comment: 'Lunch', category: food,
+    });
+  });
+
+  it('lists the categories of a day once each, with their current name and color', async () => {
+    const housing = {id: '1', name: 'Housing', color: '#111111'};
+    const fun = {id: '2', name: 'Fun', color: '#222222'};
+    const removed = {id: '3', name: 'Removed', color: '#333333'};
+    expensesService.getExpectedExpenses$.and.returnValue(of({
+      ...getDefaultExpectedExpensesModel(),
+      categories: [housing, fun],
+      dailyExpenses: [
+        {dayOfMonth: 10, amount: 200, comment: 'Rent', category: {...housing, name: 'Old name'}},
+        {dayOfMonth: 10, amount: 50, comment: '', category: fun},
+        {dayOfMonth: 10, amount: 10, comment: 'Other', category: null},
+        {dayOfMonth: 3, amount: 10, comment: '', category: {...removed}},
+      ],
+    }));
+    expensesService.getActualExpenses$.and.returnValue(of({expenses: [
+      {date: '2026-10-03', amount: 50, isOverridingExpected: false, comment: '', category: removed},
+      {date: '2026-10-10', amount: 50, isOverridingExpected: false, comment: '', category: housing},
+    ]}));
+    const list = await rows();
+    expect(row(list, '2026-10-10').categories).toEqual([housing, fun]);
+    expect(row(list, '2026-10-10').expectedDailyComment).toBe('Rent, Other');
+    expect(row(list, '2026-10-03').categories).toEqual([removed]);
+    expect(row(list, '2026-10-01').categories).toEqual([]);
+  });
 });

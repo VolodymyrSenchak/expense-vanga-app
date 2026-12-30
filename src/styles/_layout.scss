@@ -63,3 +63,11 @@
   width: 100%;
   justify-content: space-between;
 }
+
+// Category badges of one day, wrapping when they don't fit.
+.ev-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}

@@ -66,6 +66,14 @@ mat-card.ev-card-flush {
 .under-icon { color: var(--ev-accent); }
 .over-icon { color: var(--ev-danger); }
 
+.day {
+  min-width: 0;
+}
+
+.ev-badges {
+  margin: 4px 0;
+}
+
 .spent {
   display: flex;
   flex-direction: column;

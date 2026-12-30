@@ -1,3 +1,5 @@
+import {Category} from './category.model';
+
 export interface ExpectedExpensesModel {
   name: string;
   earnings: { name: string; amount: number; currency: string }[];
@@ -6,6 +8,8 @@ export interface ExpectedExpensesModel {
   weeklyExpenseCoefficient: number;
   weeklyExpenses: WeeklyExpense[];
   dailyExpenses: DailyExpense[];
+  /** The categories the user can pick from. */
+  categories?: Category[];
 }
 
 /** A plan and the month (YYYY-MM) of the salary cycle it was saved for. */
@@ -50,6 +54,8 @@ export interface Expense {
 export interface DailyExpense extends Expense {
   dayOfMonth: number;
   comment: string;
+  /** A copy of the category from when the plan was saved; show it through `resolveCategory`. */
+  category?: Category | null;
 }
 
 export interface WeeklyExpense extends Expense {

@@ -1,0 +1,15 @@
+:host {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 1.5px solid;
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-surface);
+  color: var(--ev-ink);
+  font: 500 11px/17px var(--ev-font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
